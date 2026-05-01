@@ -18,39 +18,39 @@ This project focuses on mitigating critical signature-related vulnerabilities—
 - **Context:** Standard `ecrecover` allows for "signature flipping" where an attacker can generate a second valid signature for the same hash by manipulating the `s` value.
 - **Implementation:** Integrated OpenZeppelin's `ECDSA` library. It validates that the `s` value is in the lower half of the curve order and that `v` is either 27 or 28, effectively neutralizing malleability vectors.
 
-### 3. Native Replay Protection
+### 3. Temporal Validity & Deadlines
+- **Context:** Signatures without expiration can be a liability if a user's intent changes over time.
+- **Implementation:** Incorporated `deadline` timestamps into the EIP-712 payload. The contract reverts if the signature is processed after the specified deadline, ensuring temporal security.
+
+### 4. Trusted Verifier Pattern
+- **Context:** In many dApps, only signatures from an authorized backend or admin should be valid.
+- **Implementation:** Enforced a `verifier` role. The contract only accepts signatures recovered from a trusted address defined at deployment, preventing unauthorized parties from generating valid signatures.
+
+### 5. Native Replay Protection
 - **Context:** Signatures without nonces or unique identifiers can be re-submitted (replayed) to execute the same action multiple times.
 - **Implementation:** 
     - **Nonces:** Each authorization requires a unique `_nonce`.
     - **Hash Tracking:** The contract maintains an internal `s_usedHashes` mapping. Once a signature digest is processed, it is marked as used, preventing any form of replay.
 
-### 4. Gas Optimization & State Management
-- Replaced legacy string-based `require` statements with gas-efficient **Custom Errors** (e.g., `SignatureSecurity__InvalidSignature`).
-- Implemented **Storage Packing** and `external` visibility to minimize execution costs.
-- Enforced strict **NatSpec** documentation for enhanced auditability and readability.
-
 ## 🧪 Testing & Quality Assurance
 
-The test suite is built with **Foundry** and achieves 100% line coverage. It utilizes advanced testing techniques to ensure protocol robustness:
+The test suite is built with **Foundry** and achieves 100% branch coverage for the secure contract. It utilizes advanced testing techniques:
 
-- **Fuzz Testing:** Uses `testFuzz_...` to subject the verification logic to millions of random byte combinations, ensuring no invalid signature can bypass security checks.
-- **Exploit Simulation:** Includes dedicated tests for malleability exploits and invalid `ecrecover(0)` injection.
+- **Fuzz Testing:** Uses `testFuzz_...` to subject the verification logic to millions of random byte combinations.
+- **Temporal Testing:** Verifies that expired signatures are correctly rejected.
+- **Role Verification:** Ensures only the trusted verifier can authorize users.
 
 To execute the test suite:
 ```bash
 forge test
 ```
 
-To view the gas report:
-```bash
-forge test --gas-report
-```
-
 **Coverage Output:**
 
 | File                        | % Lines   | % Statements | % Branches | % Funcs   |
 |-----------------------------|-----------|--------------|------------|-----------|
-| src/SignatureSecurity.sol   | 100.00%   | 92.86%       | 66.67%     | 100.00%   |
+| src/SignatureSecurity.sol   | 100.00%   | 100.00%      | 100.00%    | 100.00%   |
 | src/VulnerableSignature.sol | 100.00%   | 100.00%      | 66.67%     | 100.00%   |
 
 ---
+*Developed as a security hardening showcase.*
