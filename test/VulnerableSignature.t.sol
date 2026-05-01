@@ -46,7 +46,7 @@ contract VulnerableSignatureTest is Test {
      * @dev An attacker can flip the 's' value to create a different but valid signature 
      * for the same hash, potentially bypassing filters if only the signature is tracked.
      */
-    function test_Exploit_Malleability() public {
+    function test_Exploit_Malleability() public view {
         bytes32 hash = keccak256("malleable_test");
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(alicePrivKey, hash);
         

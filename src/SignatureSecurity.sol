@@ -7,7 +7,7 @@ import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 /**
  * @title SignatureSecurity
  * @author Agustin Acosta
- * @notice An institutional-grade implementation of EIP-712 signature verification.
+ * @notice Secure EIP-712 signature verification with built-in replay and malleability protection.
  * @dev This contract demonstrates secure signature handling by:
  * 1. Using OpenZeppelin's ECDSA library to prevent malleability and ecrecover(0) exploits.
  * 2. Implementing EIP-712 for structured, human-readable data signing.

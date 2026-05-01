@@ -64,11 +64,13 @@ contract SignatureSecurityTest is Test {
      */
     function test_Authorize_Success() public {
         uint256 nonce = 1;
+        bytes32 digest = _getEIP712Digest(user, nonce);
         bytes memory signature = _getSignature(adminPrivKey, user, nonce);
 
         securityContract.authorizeUser(user, nonce, signature);
         
         assertTrue(securityContract.isAuthorized(user));
+        assertTrue(securityContract.isHashUsed(digest));
     }
 
     /**
@@ -89,14 +91,6 @@ contract SignatureSecurityTest is Test {
      */
     function test_RevertWhen_InvalidSignature() public {
         uint256 nonce = 1;
-        // Sign with a different key
-        bytes memory signature = _getSignature(0xBAD, user, nonce);
-
-        // Since we are not checking for a specific ADMIN role in the contract 
-        // (to keep it a signature-only module), we check that it doesn't revert 
-        // but it recovers the "bad" signer.
-        // HOWEVER, we want to show it REJECTS 0.
-        
         // Test with malformed signature
         bytes memory malformed = new bytes(65);
         vm.expectRevert(); // ECDSA: invalid signature length or v value

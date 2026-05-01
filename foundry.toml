@@ -3,4 +3,9 @@ src = "src"
 out = "out"
 libs = ["lib"]
 
-# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
+# Gas Reports
+gas_reports = ["SignatureSecurity", "VulnerableSignature"]
+
+[profile.default.optimizer_details]
+constantOptimizer = true
+yul = true
